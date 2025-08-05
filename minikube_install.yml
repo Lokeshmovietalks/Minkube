@@ -1,0 +1,7 @@
+---
+
+- name: Install Minikube
+  hosts: [Kubernetes]
+  become: true
+  roles:
+    - Minikube
