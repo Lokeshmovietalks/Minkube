@@ -1,2 +1,44 @@
 ---
 # tasks file for Minikube
+
+- name: Update all packages
+  apt:
+    name: '*'
+    state: latest
+    become: true
+- name: Install Docker
+  apt:
+    name: docker.io
+    state: present
+    become: true
+- name: Start Docker service
+  service:
+    name: docker
+    state: started
+    enabled: true
+    become: true
+- name: Check curl installation
+  command: which curl
+  register: curl_check
+  ignore_errors: true
+- name: Install curl if not present
+  apt:
+    name: curl
+    state: present
+    become: true
+  when: curl_check.rc != 0
+- name: Download Kubectl
+  get_url:
+    url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+    dest: /usr/local/bin/kubectl
+    mode: '0755'
+  become: true
+- name: Download Minikube
+  get_url: 
+    url: "https://storage.googleapis.com/minikube/releases/{{ minikube_version }}/minikube-linux-amd64"
+    dest: /usr/local/bin/minikube
+    mode: '0755'
+  become: true
+- name: Start Minikube
+  command: minikube start --driver=none
+  become: true
